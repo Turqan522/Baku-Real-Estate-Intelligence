@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Baku · Turqan Çıraqzadə</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#e9f2fd;background:#091422}main{max-width:1140px;margin:auto;padding:24px}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:24px}nav{overflow:auto;justify-content:start;border-block:1px solid #243447;padding:12px 0}a{color:#6de6c4;text-decoration:none}nav a{white-space:nowrap;color:#adc0d4;padding:8px 13px;border-radius:7px}nav a.active,button{background:#65e4c1;color:#051921}b{color:#66e6c2}small,.tag{font:13px monospace;letter-spacing:1px;color:#74e7cb}h1{font-size:clamp(32px,5vw,56px);line-height:1.1;letter-spacing:-.045em;margin:12px 0}h2{font-size:22px;margin:0 0 16px}p,footer,label{color:#b7c8dc}section{margin:34px 0 20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{border:1px solid #293e54;padding:24px;border-radius:16px;background:#112237}article+article{background:linear-gradient(145deg,#10333e,#102033 76%)}input,select,button{font:inherit;accent-color:#68dfbe;max-width:100%}button,select,input[type=number],input[type=text]{padding:10px 12px;border:1px solid #405871;border-radius:8px}button{cursor:pointer}select,input[type=number],input[type=text]{background:#0a1929;color:white;width:100%}input[type=range]{width:100%}label{display:block;margin:8px 0}strong{font-size:clamp(30px,4vw,50px);display:block;letter-spacing:-.04em}hr{border:0;border-top:1px solid #355066;margin:20px 0}.bar{height:8px;background:#233e52;margin:6px 0 14px;border-radius:6px}.bar i{display:block;background:#68dfbe;height:100%;border-radius:6px}footer{font-size:14px;margin:24px 0}img{width:100%}@media(max-width:750px){.grid{grid-template-columns:1fr}main{padding:16px}article{padding:18px}header{font-size:14px}nav{gap:4px}}
+</style>
+<main><header><span><b>TC</b>　 Turqan Çıraqzadə</span><a href="https://github.com/Turqan522">GitHub ↗</a></header><nav id="nav"></nav><section id="intro"></section><div id="panel" class="grid"></div><footer id="foot"></footer></main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('en-US'), gh='https://github.com/Turqan522/'
+const names={baku:'Baku housing',transit:'SmartFlow',sql:'Retail SQL',digits:'Digit errors',ml:'NumPy models',dsa:'Route algorithms'}
+const bars=(pairs,max)=>pairs.map(([k,v])=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div><div class="bar"><i style="width:'+100*v/max+'%"></i></div>').join('')
+const sliders=(id,name,min,max,v)=>'<label>'+name+'　<b id="'+id+'v">'+v+'</b><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+v+'"></label>'
+function layout(t,sub,left,repo,note){
+ $('intro').innerHTML='<small>PROJECT LAB　 /　 '+t.toUpperCase()+'</small><h1>'+sub+'</h1>'
+ $('panel').innerHTML='<article>'+left+'</article><article aria-live="polite" id="result"></article>'
+ $('foot').innerHTML=note+'　<a href="'+gh+repo+'">Code & methodology ↗</a>'
+}
+let data,model,results
+function render(){
+ const key=names[location.hash.slice(1)]?location.hash.slice(1):'baku'
+ $('nav').innerHTML=Object.entries(names).map(([k,v])=>'<a href="#'+k+'" class="'+(k==key?'active':'')+'">'+v+'</a>').join('')
+ let update
+ if(key=='baku'){
+ layout('Baku · 2023 archive','Apartment asking prices','<h2>Apartment details</h2><label>Location<select id="zone">'+model.zones.map(z=>'<option>'+z+'</option>').join('')+'</select></label>'+sliders('a','Area · m²',35,200,95)+sliders('r','Rooms',1,5,3)+sliders('h','Building floors',1,30,16)+sliders('f','Apartment floor',1,16,5)+'<div class="grid">'+['New building','Renovated','Title deed','Mortgage flag'].map((n,i)=>'<label><input type="checkbox" checked id="c'+i+'"> '+n+'</label>').join('')+'</div>','Baku-Real-Estate-Intelligence','Historical listings from Kaggle, 2023. This model cannot determine today’s market value.')
+ update=()=>{
+ $('f').max=$('h').value
+ const [a,r,h,f]=['a','r','h','f'].map(id=>+$ (id).value),z=$('zone').value
+ const row=[a,r,f,h,...[0,1,2,3].map(i=>+$('c'+i).checked),f/h,a/r,...model.zones.map(v=>+(v==z))]
+ let score=model.bias
+ for(let [splits,leaves] of model.trees){let idx=0;splits.forEach(([j,b],i)=>{if(row[j]>b)idx+=1<<i});score+=leaves[idx]}
+ const p=Math.exp(score),reg=results.zones[z]
+ return '<small>CATBOOST　 /　 2023 ESTIMATE</small><strong>'+fmt(p)+' AZN</strong><b>'+fmt(p/a)+' AZN per m²</b><hr><h2>How large were the errors?</h2>'+bars(Object.entries(results.metrics).map(([k,v])=>[k,v.mae]),80830)+'<p>Mean absolute error in AZN across 3,645 test listings. Lower is better.</p><hr><b>'+z+'</b><p>Local mean error was '+fmt(reg.mae)+' AZN across '+reg.n+' held-out listings.</p>'
+ }
+ }else if(key=='sql'){
+ layout('Retail · simulated','Where did the revenue go?', '<h2>Monthly statement</h2>'+sliders('m','Month of 2025',1,12,11)+'<p>Net sales include refunds assigned back to the original sale month.</p>','SQL-Practice','Synthetic ledger · 1,993 paid orders. Discounts and refunds are shown as deductions.')
+ update=()=>{let d=data.sales[$('m').value-1];return '<small>'+d.month.slice(0,7)+'　 /　 NET SALES</small><strong>'+ (d.net/100).toFixed(2)+' AZN</strong>'+bars(['gross','discount','refunded'].map(k=>[k,d[k]/100]),d.gross/100)+'<p>'+d.orders+' orders · '+(d.change_pct?d.change_pct+'% vs prior month':'First month')+'</p>'}
+ }else if(key=='transit'){
+ layout('SmartFlow · simulated','Which forecast travels best?',sliders('w','Test week',1,4,1)+'<label><input type="checkbox" id="peak"> Rush hour only</label>','Data-Science-Projects#smartflow','One-hour predictions · simulated passenger counts.')
+ update=()=>{let rows=data.transit.slice(3*($('w').value-1),3*$('w').value);return '<h2>Week of '+rows[0].start+'</h2>'+bars(rows.map((v,i)=>[['Yesterday','Last week','Forest'][i],+v[$('peak').checked?'peak_mae':'mae']]),20)+'Mean absolute error in passengers'}
+ }else if(key=='digits'){
+ layout('SVM · held-out sample','Read the confusion matrix',sliders('n','Actual digit',0,9,8)+'<p>Select a digit to inspect all ten prediction counts.</p>','MachineLearning','360 held-out images from the scikit-learn digits dataset.')
+ update=()=>{let row=data.cm[$('n').value];return '<h2>Predicted digit · count</h2>'+bars(row.map((v,i)=>[i,v]),40)}
+ }else if(key=='dsa'){
+ layout('Graphs · weighted routes','Fewer stops or less time?',sliders('direct','A → B · minutes',1,20,9)+sliders('leg','A → C · minutes',1,10,2)+sliders('end','C → B · minutes',1,10,3),'Data-Structures-Algorithms','Interactive three-node example. The general graph implementations are in Python.')
+ update=()=>{let a=+$('direct').value,b=+$('leg').value + +$('end').value;return '<h2>Travel time</h2>'+bars([['Direct',a],['Through C',b]],20)+'<p>BFS selects the direct route in one hop.</p><b>Minimum time · '+Math.min(a,b)+' minutes</b><p>'+(a==b?'Both routes tie.':a<b?'Direct is faster.':'Going through C is faster.')+'</p>'}
+ }else{
+ layout('NumPy · regression','Watch the coefficients converge',sliders('steps','Gradient steps',0,120,25)+'<p>Three points on the line y = 5 + 3x. The learning rate is 0.1 and both parameters start at zero.</p>','Machine-Learning-From-Scratch','Illustration of batch gradient descent using the repository’s three-point fixture.')
+ update=()=>{let b=0,w=0;for(let i=0;i<+$('steps').value;i++){b-=.2*(b-5);w-=.2*(w-3)*2/3}return '<h2>Gradient descent</h2><strong>'+b.toFixed(3)+' + '+w.toFixed(3)+'x</strong><p>Exact solution · 5 + 3x</p><b>Mean squared error · '+((b-5)**2+2*(w-3)**2/3).toPrecision(4)+'</b>'}
+ }
+ $('panel').oninput=()=>{$('result').innerHTML=update();document.querySelectorAll('input[type=range]').forEach(e=>$(e.id+'v').textContent=e.value)}
+ $('panel').oninput()
+}
+Promise.all(['cases','model','results'].map(k=>fetch(k+'.json').then(r=>r.json()))).then(v=>{[data,model,results]=v;render();window.onhashchange=render}).catch(()=>{$('intro').textContent='Could not load the results. Refresh to retry.'})
+</script></html>
