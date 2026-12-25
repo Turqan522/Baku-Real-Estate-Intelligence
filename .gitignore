@@ -1,0 +1,7 @@
+*.zip
+*.csv
+native.json
+__pycache__/
+.env*
+.venv/
+catboost_info/
